@@ -1,0 +1,9 @@
+{
+  "name": "GYMZIVO Gym Management",
+  "short_name": "GYMZIVO",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0d1422",
+  "theme_color": "#101827",
+  "icons": []
+}

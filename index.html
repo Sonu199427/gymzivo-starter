@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+<link rel="manifest" href="manifest.webmanifest">
+<title>GYMZIVO | Gym Management</title>
+<style>
+:root{--bg:#0d1422;--panel:#151f30;--line:#28364b;--txt:#f3f6fb;--muted:#9aa9bd;--accent:#b7f34a;--red:#ff7272}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:20px 16px;background:#101827;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2}
+.brand{font-size:25px;font-weight:900;letter-spacing:1.5px}.brand span{color:var(--accent)}header small{color:var(--muted)}
+main{max-width:850px;margin:auto;padding:16px}.notice{background:#26321c;border:1px solid #506a2c;padding:12px;border-radius:12px;color:#dff5bb;font-size:13px;line-height:1.45}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:14px 0}.stat,.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}.stat b{font-size:25px;display:block}.stat small,.muted{color:var(--muted)}
+nav{display:flex;gap:8px;overflow:auto;margin:16px 0}nav button{white-space:nowrap}
+button,.btn{border:0;border-radius:10px;padding:11px 14px;background:var(--accent);color:#15200b;font-weight:750;font-size:14px}
+button.secondary{background:#26354a;color:var(--txt);border:1px solid var(--line)}
+button.danger{background:#4a242b;color:#ffd8dc}
+section{display:none}section.active{display:block}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:block;color:var(--muted);font-size:12px;margin:8px 0 5px}input,select{width:100%;padding:12px;border-radius:9px;border:1px solid var(--line);background:#0e1726;color:var(--txt);font-size:15px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.item{padding:12px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px}.item:last-child{border:0}
+.pill{font-size:11px;background:#26354a;padding:4px 8px;border-radius:20px;color:#dbe8f8}.empty{color:var(--muted);padding:18px 0;text-align:center}
+footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
+@media(max-width:520px){.formgrid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header><div class="brand">GYM<span>ZIVO</span></div><small>SMART GYM MANAGEMENT · STARTER EDITION</small></header>
+<main>
+<div class="notice"><b>Starter / pilot version:</b> Data is stored only in this browser on this device. Do not enter real member data yet. This is not cloud-synced and is not a production multi-gym system.</div>
+<div class="stats">
+ <div class="stat"><small>Total members</small><b id="total">0</b></div>
+ <div class="stat"><small>Active memberships</small><b id="active">0</b></div>
+ <div class="stat"><small>Today's attendance</small><b id="today">0</b></div>
+ <div class="stat"><small>Payments recorded</small><b id="payments">₹0</b></div>
+</div>
+<nav>
+<button data-tab="members">Members</button><button class="secondary" data-tab="attendance">Attendance</button><button class="secondary" data-tab="paymentsTab">Payments</button><button class="secondary" data-tab="backup">Backup</button>
+</nav>
+<section id="members" class="active">
+ <div class="card"><h3>Add member</h3>
+ <form id="memberForm">
+ <div class="formgrid">
+ <div><label>Full name *</label><input id="name" required maxlength="80" placeholder="Member name"></div>
+ <div><label>Mobile number</label><input id="phone" inputmode="tel" maxlength="15" placeholder="Phone"></div>
+ <div><label>Membership plan</label><select id="plan"><option>Monthly</option><option>Quarterly</option><option>Half-yearly</option><option>Yearly</option></select></div>
+ <div><label>Start date</label><input id="start" type="date" required></div>
+ </div><div class="actions"><button type="submit">Save member</button></div>
+ </form></div>
+ <div class="card" style="margin-top:12px"><h3>Member list</h3><input id="search" placeholder="Search by name or mobile"><div id="memberList"></div></div>
+</section>
+<section id="attendance">
+ <div class="card"><h3>Mark attendance</h3><label>Select member</label><select id="attMember"></select><div class="actions"><button id="markAttendance">Mark present today</button></div><p class="muted" id="attMsg"></p></div>
+ <div class="card" style="margin-top:12px"><h3>Recent attendance</h3><div id="attendanceList"></div></div>
+</section>
+<section id="paymentsTab">
+ <div class="card"><h3>Record payment</h3><label>Member</label><select id="payMember"></select><div class="formgrid"><div><label>Amount (₹)</label><input id="amount" type="number" min="1" step="0.01" required></div><div><label>Payment method</label><select id="method"><option>Cash</option><option>UPI</option><option>Card</option><option>Bank transfer</option></select></div></div><div class="actions"><button id="savePayment">Save payment</button></div><p id="payMsg" class="muted"></p></div>
+ <div class="card" style="margin-top:12px"><h3>Payment history</h3><div id="paymentList"></div></div>
+</section>
+<section id="backup">
+ <div class="card"><h3>Data backup</h3><p class="muted">Export a JSON backup and keep it somewhere safe. Import only a backup created by this GYMZIVO starter app.</p><div class="actions"><button id="export">Download backup</button><button class="secondary" id="importBtn">Import backup</button><input hidden type="file" id="importFile" accept="application/json"></div><hr style="border-color:var(--line);margin:18px 0"><h3>Export members CSV</h3><button class="secondary" id="csv">Download members CSV</button><p class="muted" style="font-size:12px">Clearing Chrome site data, uninstalling or losing the phone may erase local data. Keep regular backups.</p></div>
+</section>
+</main>
+<footer>GYMZIVO Starter · Local browser storage · Not yet suitable for live commercial operations</footer>
+<script>
+const DB='gymzivo_starter_v1'; let db;
+const $=id=>document.getElementById(id);
+const today=()=>new Date().toISOString().slice(0,10);
+$('start').value=today();
+function openDB(){return new Promise((res,rej)=>{let r=indexedDB.open(DB,1);r.onupgradeneeded=()=>{let d=r.result;d.createObjectStore('members',{keyPath:'id'});d.createObjectStore('attendance',{keyPath:'id'});d.createObjectStore('payments',{keyPath:'id'});};r.onsuccess=()=>{db=r.result;res()};r.onerror=()=>rej(r.error)})}
+function all(store){return new Promise((res,rej)=>{let r=db.transaction(store).objectStore(store).getAll();r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+function put(store,obj){return new Promise((res,rej)=>{let t=db.transaction(store,'readwrite');t.objectStore(store).put(obj);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})}
+function uid(){return crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(16).slice(2)}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function render(){
+ const ms=await all('members'), ats=await all('attendance'), ps=await all('payments');
+ $('total').textContent=ms.length;
+ $('active').textContent=ms.filter(m=>{let end=new Date(m.start);end.setMonth(end.getMonth()+({Monthly:1,Quarterly:3,'Half-yearly':6,Yearly:12}[m.plan]||1));return end>=new Date(today())}).length;
+ $('today').textContent=ats.filter(a=>a.date===today()).length;
+ $('payments').textContent='₹'+ps.reduce((n,p)=>n+Number(p.amount),0).toLocaleString('en-IN');
+ let q=$('search').value.toLowerCase();
+ $('memberList').innerHTML=ms.filter(m=>(m.name+' '+m.phone).toLowerCase().includes(q)).sort((a,b)=>b.created-a.created).map(m=>`<div class="item"><div><b>${esc(m.name)}</b><br><small class="muted">${esc(m.phone||'No mobile')} · ${esc(m.plan)} · ${esc(m.start)}</small></div><span class="pill">${esc(m.id.slice(0,6))}</span></div>`).join('')||'<div class="empty">No members yet. Add your first test member.</div>';
+ let opts=ms.map(m=>`<option value="${esc(m.id)}">${esc(m.name)} · ${esc(m.phone||'')}</option>`).join('');
+ $('attMember').innerHTML=opts||'<option value="">Add a member first</option>';$('payMember').innerHTML=opts||'<option value="">Add a member first</option>';
+ $('attendanceList').innerHTML=ats.sort((a,b)=>b.created-a.created).slice(0,20).map(a=>{let m=ms.find(x=>x.id===a.memberId);return `<div class="item"><span>${esc(m?.name||'Unknown member')}</span><small class="muted">${esc(a.date)} ${esc(a.time)}</small></div>`}).join('')||'<div class="empty">No attendance records.</div>';
+ $('paymentList').innerHTML=ps.sort((a,b)=>b.created-a.created).slice(0,30).map(p=>{let m=ms.find(x=>x.id===p.memberId);return `<div class="item"><span>${esc(m?.name||'Unknown member')}<br><small class="muted">${esc(p.method)} · ${esc(p.date)}</small></span><b>₹${Number(p.amount).toLocaleString('en-IN')}</b></div>`}).join('')||'<div class="empty">No payments recorded.</div>';
+}
+$('memberForm').onsubmit=async e=>{e.preventDefault();await put('members',{id:uid(),name:$('name').value.trim(),phone:$('phone').value.trim(),plan:$('plan').value,start:$('start').value,created:Date.now()});e.target.reset();$('start').value=today();await render();alert('Member saved on this device.')};
+$('search').oninput=render;
+$('markAttendance').onclick=async()=>{let id=$('attMember').value;if(!id)return;let ats=await all('attendance');if(ats.some(a=>a.memberId===id&&a.date===today())){$('attMsg').textContent='Attendance already marked today.';return}let d=new Date();await put('attendance',{id:uid(),memberId:id,date:today(),time:d.toLocaleTimeString(),created:Date.now()});$('attMsg').textContent='Attendance saved on this device.';await render()};
+$('savePayment').onclick=async()=>{let id=$('payMember').value,amt=Number($('amount').value);if(!id||!amt||amt<=0){$('payMsg').textContent='Select a member and enter a valid amount.';return}await put('payments',{id:uid(),memberId:id,amount:amt,method:$('method').value,date:today(),created:Date.now()});$('amount').value='';$('payMsg').textContent='Payment record saved. This is not a payment gateway.';await render()};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('secondary',x!==b));document.querySelectorAll('section').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab))});
+$('export').onclick=async()=>{let data={app:'GYMZIVO',version:1,exportedAt:new Date().toISOString(),members:await all('members'),attendance:await all('attendance'),payments:await all('payments')};download(JSON.stringify(data,null,2),'gymzivo-backup-'+today()+'.json','application/json')};
+function download(data,name,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+$('importBtn').onclick=()=>$('importFile').click();
+$('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let d=JSON.parse(await f.text());if(d.app!=='GYMZIVO'||d.version!==1)throw Error('Invalid backup');for(let s of ['members','attendance','payments'])for(let x of (d[s]||[]))await put(s,x);await render();alert('Backup imported. Existing records were retained; matching IDs were updated.')}catch(err){alert('Could not import backup: '+err.message)}e.target.value=''};
+$('csv').onclick=async()=>{let ms=await all('members');let rows=[['ID','Name','Mobile','Plan','Start date'],...ms.map(m=>[m.id,m.name,m.phone,m.plan,m.start])];let csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');download(csv,'gymzivo-members-'+today()+'.csv','text/csv')};
+(async()=>{await openDB();await render();if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{})})().catch(e=>alert('Storage could not start: '+e.message));
+</script>
+</body></html>
